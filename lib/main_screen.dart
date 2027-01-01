@@ -1,3 +1,4 @@
+import 'package:api_prices/network/dio_helper.dart';
 import 'package:api_prices/cubit/cubit.dart' show MainCubit;
 import 'package:api_prices/cubit/states.dart' show States;
 import 'package:flutter/material.dart';
@@ -20,6 +21,17 @@ class MainScreen extends StatelessWidget {
         listener: (context, state) {},
         builder: (context, state) {
           return Scaffold(
+            bottomNavigationBar: MainCubit.get(context).failed
+                ? SafeArea(child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      DioHelper.configured
+                          ? 'Price feed unavailable. Check the connection.'
+                          : 'Connect a price feed with METALS_API_BASE.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white),
+                    )))
+                : null,
             backgroundColor: Colors.grey[800],
             appBar: AppBar(
               backgroundColor: Colors.black,
@@ -62,7 +74,7 @@ class MainScreen extends StatelessWidget {
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Row(
+              child: SingleChildScrollView(child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Column(
@@ -79,7 +91,7 @@ class MainScreen extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.orangeAccent,
                           fontWeight: FontWeight.bold,
-                          fontSize: MediaQuery.of(context).size.width / 8,
+                          fontSize: (MediaQuery.sizeOf(context).width / 16).clamp(14, 42).toDouble(),
                           shadows: [
                             BoxShadow(
                               color: Colors.yellow[300]!,
@@ -91,11 +103,11 @@ class MainScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 10),
                       Text(
-                        '${MainCubit.get(context).goldI} 💲',
+                        '${MainCubit.get(context).goldI ?? '—'} 💲',
                         style: TextStyle(
                           color: Colors.orange,
                           fontWeight: FontWeight.bold,
-                          fontSize: MediaQuery.of(context).size.width / 16,
+                          fontSize: (MediaQuery.sizeOf(context).width / 21).clamp(12, 32).toDouble(),
                         ),
                       ),
                     ],
@@ -110,11 +122,11 @@ class MainScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 20),
                       Text(
-                        'SİLVER',
+                        'SILVER',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: MediaQuery.of(context).size.width / 8,
+                          fontSize: (MediaQuery.sizeOf(context).width / 16).clamp(14, 42).toDouble(),
                           shadows: [
                             BoxShadow(
                               color: Colors.grey[300]!,
@@ -126,17 +138,17 @@ class MainScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 10),
                       Text(
-                        '  ${MainCubit.get(context).silverI} 💲',
+                        '  ${MainCubit.get(context).silverI ?? '—'} 💲',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: MediaQuery.of(context).size.width / 16,
+                          fontSize: (MediaQuery.sizeOf(context).width / 21).clamp(12, 32).toDouble(),
                         ),
                       ),
                     ],
                   ),
                 ],
-              ),
+              )),
             ),
           );
         },

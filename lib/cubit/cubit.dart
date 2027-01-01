@@ -1,43 +1,31 @@
 import 'package:api_prices/cubit/states.dart';
-import 'package:api_prices/network/dio_helper.dart' show DioHelper;
+import 'package:api_prices/network/dio_helper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MainCubit extends Cubit<States> {
   MainCubit() : super(InitState());
 
   static MainCubit get(context) => BlocProvider.of(context);
-  double? goldD;
   int? goldI;
-  double? silverD;
   int? silverI;
+  bool failed = false;
 
-  getGoldPrice() {
-    DioHelper.getData('XAU/USD/')
-        .then((value) {
-          goldD = value.data['price'];
-          goldI = goldD!.round();
-          // ignore: avoid_print
-          print(goldI);
-          emit(GetGoldPriceStates());
-        })
-        .catchError((error) {
-          // ignore: avoid_print
-          print(error.toString());
-        });
-  }
+  Future<void> getGoldPrice() => _load(true);
+  Future<void> getSilverPrice() => _load(false);
 
-  getSilverPrice() {
-    DioHelper.getData('XAG/USD/')
-        .then((value) {
-          silverD = value.data['price'];
-          silverI = silverD!.round();
-          // ignore: avoid_print
-          print(silverI);
-          emit(GetSilverPriceStates());
-        })
-        .catchError((error) {
-          // ignore: avoid_print
-          print(error.toString());
-        });
+  Future<void> _load(bool gold) async {
+    try {
+      final response = await DioHelper.getData(gold ? 'XAU/USD/' : 'XAG/USD/');
+      final price = response.data['price'] as num;
+      if (!price.isFinite || price <= 0) throw const FormatException();
+      if (gold) {
+        goldI = price.round();
+      } else {
+        silverI = price.round();
+      }
+    } catch (_) {
+      failed = true;
+    }
+    if (!isClosed) emit(gold ? GetGoldPriceStates() : GetSilverPriceStates());
   }
 }

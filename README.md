@@ -1,16 +1,13 @@
-# api_prices
+# Gold & Silver • USD
 
-A new Flutter project.
+A Flutter dashboard for two spot quotes with independent loading and a visible offline state. Prices are rounded to whole US dollars.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+    flutter pub get
+    flutter test
+    flutter run --dart-define=METALS_API_BASE=https://your-backend.example/quotes/
 
-A few resources to get you started if this is your first Flutter project:
+Use an HTTPS backend you control. It must serve GET endpoints at XAU/USD/ and XAG/USD/ relative to that base, returning a JSON object with a positive numeric price. With no backend the dashboard displays dashes.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Keep any upstream provider token on the server. Flutter builds, including compile-time defines, are readable by end users. Revoke any previously embedded provider credential before connecting the service.

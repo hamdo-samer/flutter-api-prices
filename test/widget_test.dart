@@ -1,30 +1,17 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:api_prices/main.dart';
+import 'package:api_prices/network/dio_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:api_prices/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('rejects paths outside the two supported quotes', () async {
+    await expectLater(DioHelper.getData('other'), throwsArgumentError);
   });
+
+  testWidgets('missing feed has a visible offline state', (tester) async {
+    DioHelper.dio = null;
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('null'), findsNothing);
+    expect(find.textContaining('METALS_API_BASE'), findsOneWidget);
+  }, skip: DioHelper.configured);
 }
